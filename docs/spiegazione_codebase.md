@@ -97,7 +97,7 @@ Posizione e anello non cambiano i fili: spostano quale filo è allineato al cont
 
 Due classi, due livelli di fedeltà.
 
-**`SimpleEnigma`** ha un solo rotore e un riflettore. Niente plugboard, niente double-step. Serve come modello didattico e come bersaglio del primo cracker. `encrypt_char` fa: step del rotore, avanti, riflettore, indietro. `process` tiene solo le lettere. `reset` rimette la posizione iniziale, ed è indispensabile per dimostrare la simmetria: dopo la cifratura i rotori sono andati avanti, quindi per decifrare bisogna riportarli all’inizio.
+**`SimpleEnigma`** ha un solo rotore e un riflettore. Niente plugboard, niente double-step. È il modello ridotto della prima fase: `encrypt_char` fa step del rotore, avanti, riflettore, indietro. `process` tiene solo le lettere. `reset` rimette la posizione iniziale.
 
 **`EnigmaMachine`** è la macchina a tre rotori. `_step_rotors`:
 
@@ -119,23 +119,10 @@ Frase utile: «Encrypt e decrypt nel programma sono la stessa funzione. La decif
 
 `cracker/__init__.py` esporta:
 
-- `crack_simple_enigma`
 - `crack_rotor_positions`
 - `crack_with_plugboard`
 
 Il crib è un plaintext noto allineato all’inizio del ciphertext. Più è lungo, più vincoli abbiamo e meno chiavi false sopravvivono. Tutte le funzioni normalizzano il testo in maiuscolo e scartano ciò che non è una lettera.
-
-### `cracker/simple_cracker.py` — un rotore, solo Z3
-
-`crack_simple_enigma(ciphertext, crib, rotor_wiring="I", reflector_wiring="B")` cerca la posizione iniziale di `SimpleEnigma`.
-
-Variabile simbolica: `start_pos`, intero in `0..25`.
-
-Per la lettera di indice `i`, il rotore ha già fatto `i + 1` scatti, quindi la posizione effettiva è `(start_pos + i + 1) mod 26`. L’anello qui è 0.
-
-Z3 non ha una “tabella di permutazione” comoda da indicizzare con un simbolo, e lo spazio è solo 26 valori. Il codice quindi, per ogni lettera del crib, costruisce un `Or` di 26 casi: «se la posizione effettiva vale `v`, allora la cifratura concreta con quel `v` deve essere la lettera cifrata». `Solver.check()` risponde `sat` oppure no. Se è `sat`, `model[start_pos]` è la posizione.
-
-Questo è il cracker più facile da raccontare: una variabile, vincolo di range, un caso per ogni posizione possibile, congiunzione su tutte le lettere del crib.
 
 ### `cracker/full_cracker.py` — macchina completa
 

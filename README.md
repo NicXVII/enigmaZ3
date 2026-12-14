@@ -135,7 +135,6 @@ Configurazione demo di default in `interactive_demo.py`:
 
 Export pubblici dal package `cracker`:
 
-- `crack_simple_enigma(...)`
 - `crack_rotor_positions(...)`
 - `crack_with_plugboard(...)`
 
@@ -185,7 +184,6 @@ enigmaZ3/
 │   ├── plugboard.py
 │   └── machine.py
 ├── cracker/
-│   ├── simple_cracker.py
 │   └── full_cracker.py
 ├── tests/
 │   └── test_enigma.py

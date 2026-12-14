@@ -12,7 +12,6 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from cracker.full_cracker import crack_rotor_positions, crack_with_plugboard
-from cracker.simple_cracker import crack_simple_enigma
 from enigma.machine import EnigmaMachine, SimpleEnigma
 from enigma.plugboard import Plugboard
 from enigma.reflector import Reflector
@@ -64,44 +63,7 @@ class TestSimpleEnigma:
 
 
 # ────────────────────────────────────────────────
-# Phase 2: Z3 Simple Cracker
-# ────────────────────────────────────────────────
-
-
-class TestSimpleCracker:
-    def test_crack_finds_correct_position(self):
-        """Z3 should recover the initial rotor position from a crib."""
-        secret_pos = 17
-        rotor = Rotor.from_name("I", position=secret_pos)
-        reflector = Reflector.from_name("B")
-        machine = SimpleEnigma(rotor, reflector)
-
-        plaintext = "WETTERBERICHT"
-        ciphertext = machine.process(plaintext)
-
-        found_pos = crack_simple_enigma(
-            ciphertext=ciphertext,
-            crib=plaintext,
-            rotor_wiring="I",
-            reflector_wiring="B",
-        )
-        assert found_pos == secret_pos
-
-    def test_crack_all_positions(self):
-        """Test cracking works for every starting position."""
-        plaintext = "HELLO"
-        for pos in range(26):
-            rotor = Rotor.from_name("I", position=pos)
-            reflector = Reflector.from_name("B")
-            machine = SimpleEnigma(rotor, reflector)
-            ct = machine.process(plaintext)
-
-            found = crack_simple_enigma(ct, plaintext)
-            assert found == pos, f"Failed for position {pos}"
-
-
-# ────────────────────────────────────────────────
-# Phase 3: Full Enigma Machine
+# Full Enigma Machine
 # ────────────────────────────────────────────────
 
 
